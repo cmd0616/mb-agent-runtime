@@ -1,0 +1,57 @@
+// 工具注册与调用：统一 Tool 接口、参数校验、错误传播
+
+/// 工具定义：名称、参数模式与处理函数标识。
+#derive(Eq)
+pub struct Tool {
+  name : String
+  params : Array[String]
+  handler : String
+}
+
+/// 创建一个工具定义。
+pub fn Tool::new(name : String, params : Array[String], handler : String) -> Tool {
+  { name: name, params: params, handler: handler }
+}
+
+/// 参数校验：检查提供的参数数量是否满足要求。
+pub fn Tool::validate(self : Tool, provided : Array[String]) -> Bool {
+  provided.length() >= self.params.length()
+}
+
+/// 工具注册表。
+pub struct ToolRegistry {
+  tools : Map[String, Tool]
+}
+
+/// 创建空注册表。
+pub fn ToolRegistry::new() -> ToolRegistry {
+  { tools: {} }
+}
+
+/// 注册工具；同名工具会被覆盖。
+pub fn ToolRegistry::register(self : ToolRegistry, tool : Tool) -> Unit {
+  self.tools[tool.name] = tool
+}
+
+/// 查找工具。
+pub fn ToolRegistry::find(self : ToolRegistry, name : String) -> Tool? {
+  self.tools.get(name)
+}
+
+/// 工具调用结果。
+#derive(Eq)
+pub struct ToolResult {
+  tool : String
+  ok : Bool
+  output : String
+}
+
+/// 构造成功结果。
+pub fn ToolResult::success(tool : String, output : String) -> ToolResult {
+  { tool: tool, ok: true, output: output }
+}
+
+/// 构造失败结果。
+pub fn ToolResult::failure(tool : String, reason : String) -> ToolResult {
+  { tool: tool, ok: false, output: reason }
+}
