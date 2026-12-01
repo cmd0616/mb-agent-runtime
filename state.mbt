@@ -87,3 +87,52 @@ pub fn StateGraph::add_edge(self : StateGraph, edge : Edge) -> Unit {
 pub fn StateGraph::node_count(self : StateGraph) -> Int {
   self.nodes.length()
 }
+
+/// 查询边数量。
+pub fn StateGraph::edge_count(self : StateGraph) -> Int {
+  self.edges.length()
+}
+
+/// 判断是否为终止状态（无出边或为 END）。
+pub fn StateGraph::is_terminal(self : StateGraph, state : String) -> Bool {
+  if state == END {
+    return true
+  }
+  for edge in self.edges {
+    if edge.from == state {
+      return false
+    }
+  }
+  true
+}
+
+/// 根据条件查找从 state 出发的第一条匹配边，返回目标状态。
+pub fn StateGraph::next_state(self : StateGraph, state : String, condition : String) -> String {
+  for edge in self.edges {
+    if edge.from == state && edge.condition == condition {
+      return edge.to
+    }
+  }
+  for edge in self.edges {
+    if edge.from == state {
+      return edge.to
+    }
+  }
+  ""
+}
+
+/// 获取某状态的所有出边目标。
+pub fn StateGraph::successors(self : StateGraph, state : String) -> Array[String] {
+  let result : Array[String] = []
+  for edge in self.edges {
+    if edge.from == state {
+      result.push(edge.to)
+    }
+  }
+  result
+}
+
+/// 获取初始状态。
+pub fn StateGraph::start(self : StateGraph) -> String {
+  self.initial
+}

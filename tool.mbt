@@ -34,6 +34,11 @@ pub fn ToolRegistry::register(self : ToolRegistry, tool : Tool) -> Unit {
 }
 
 /// 查找工具。
+/// 工具数量。
+pub fn ToolRegistry::count(self : ToolRegistry) -> Int {
+  self.tools.length()
+}
+
 pub fn ToolRegistry::find(self : ToolRegistry, name : String) -> Tool? {
   self.tools.get(name)
 }

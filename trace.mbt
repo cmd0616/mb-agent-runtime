@@ -35,6 +35,17 @@ pub fn EventKind::exit() -> EventKind {
   Exit
 }
 
+/// 事件类型转文本。
+pub fn EventKind::text(self : EventKind) -> String {
+  match self {
+    EnterNode => "enter_node"
+    ToolCall => "tool_call"
+    GuardCheck => "guard_check"
+    Decision => "decision"
+    Exit => "exit"
+  }
+}
+
 /// 单条轨迹事件。
 #derive(Eq)
 pub struct TraceEvent {
@@ -42,6 +53,11 @@ pub struct TraceEvent {
   kind : EventKind
   node : String
   detail : String
+}
+
+/// 事件类型的文本表示。
+pub fn TraceEvent::kind_text(self : TraceEvent) -> String {
+  self.kind.text()
 }
 
 /// 执行轨迹：事件序列，支持回放。
