@@ -54,3 +54,12 @@ pub fn RetryPolicy::exhausted_action(self : RetryPolicy) -> String {
 pub fn refine_context(error : String, attempt : Int) -> String {
   "Previous attempt \{attempt} failed: \{error}. Adjust and retry."
 }
+
+/// 构造一次提炼后的重试输入。
+pub fn RetryPolicy::refine(self : RetryPolicy, error : String, attempt : Int) -> String {
+  if self.refine_prompt {
+    refine_context(error, attempt)
+  } else {
+    error
+  }
+}

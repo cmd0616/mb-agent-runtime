@@ -88,3 +88,96 @@ pub fn GuardSet::detect_conflicts(self : GuardSet) -> Array[Conflict] {
 pub fn GuardSet::len(self : GuardSet) -> Int {
   self.guards.length()
 }
+
+/// 单条守卫的运行时判定结果。
+#derive(Eq)
+pub struct GuardDecision {
+  id : String
+  action : GuardAction
+  passed : Bool
+  detail : String
+}
+
+/// 根据运行时上下文判定单条守卫。
+pub fn Guard::evaluate(
+  self : Guard,
+  input : String,
+  output : String,
+  state : String,
+  tool_ok : Bool,
+) -> GuardDecision {
+  let passed = evaluate_condition(self.condition, input, output, state, tool_ok)
+  let detail = if passed {
+    "guard passed: " + self.id
+  } else {
+    "guard violated: " + self.id + " (" + self.condition + ")"
+  }
+  { id: self.id, action: self.action, passed: passed, detail: detail }
+}
+
+/// 按优先级执行全部守卫。
+pub fn GuardSet::evaluate_all(
+  self : GuardSet,
+  input : String,
+  output : String,
+  state : String,
+  tool_ok : Bool,
+) -> Array[GuardDecision] {
+  let result : Array[GuardDecision] = []
+  for item in self.guards {
+    result.push(item.evaluate(input, output, state, tool_ok))
+  }
+  result
+}
+
+fn evaluate_condition(condition : String, input : String, output : String, state : String, tool_ok : Bool) -> Bool {
+  if condition == "true" || condition == "always" {
+    true
+  } else if condition == "false" || condition == "never" {
+    false
+  } else if condition == "tool_ok" {
+    tool_ok
+  } else if condition == "tool_failed" {
+    !tool_ok
+  } else if condition == "output_nonempty" {
+    output.length() > 0
+  } else if condition == "input_nonempty" {
+    input.length() > 0
+  } else if has_prefix(condition, "output_contains:") {
+    output.contains(strip_prefix(condition, "output_contains:"))
+  } else if has_prefix(condition, "input_contains:") {
+    input.contains(strip_prefix(condition, "input_contains:"))
+  } else if has_prefix(condition, "output_eq:") {
+    output == strip_prefix(condition, "output_eq:")
+  } else if has_prefix(condition, "input_eq:") {
+    input == strip_prefix(condition, "input_eq:")
+  } else if has_prefix(condition, "state:") {
+    state == strip_prefix(condition, "state:")
+  } else {
+    false
+  }
+}
+
+fn has_prefix(text : String, prefix : String) -> Bool {
+  if text.length() < prefix.length() {
+    return false
+  }
+  let mut i = 0
+  while i < prefix.length() {
+    if text[i] != prefix[i] {
+      return false
+    }
+    i += 1
+  }
+  true
+}
+
+fn strip_prefix(text : String, prefix : String) -> String {
+  let mut out = ""
+  let mut i = prefix.length()
+  while i < text.length() {
+    out = out + text[i].to_string()
+    i += 1
+  }
+  out
+}

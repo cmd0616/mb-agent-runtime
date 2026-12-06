@@ -96,3 +96,48 @@ pub fn Trace::filter_node(self : Trace, node : String) -> Array[TraceEvent] {
   }
   result
 }
+
+/// 按事件类型过滤。
+pub fn Trace::filter_kind(self : Trace, kind : EventKind) -> Array[TraceEvent] {
+  let result : Array[TraceEvent] = []
+  for event in self.events {
+    if event.kind == kind {
+      result.push(event)
+    }
+  }
+  result
+}
+
+/// 查询某类事件数量。
+pub fn Trace::count_kind(self : Trace, kind : EventKind) -> Int {
+  self.filter_kind(kind).length()
+}
+
+/// 查询事件详情是否存在指定文本。
+pub fn Trace::contains_detail(self : Trace, text : String) -> Bool {
+  for event in self.events {
+    if event.detail.contains(text) {
+      return true
+    }
+  }
+  false
+}
+
+/// 获取所有事件详情，供报告与测试使用。
+pub fn Trace::details(self : Trace) -> Array[String] {
+  let result : Array[String] = []
+  for event in self.events {
+    result.push(event.detail)
+  }
+  result
+}
+
+/// 获取事件节点。
+pub fn TraceEvent::node_name(self : TraceEvent) -> String {
+  self.node
+}
+
+/// 获取事件详情。
+pub fn TraceEvent::detail_text(self : TraceEvent) -> String {
+  self.detail
+}

@@ -60,3 +60,42 @@ pub fn ToolResult::success(tool : String, output : String) -> ToolResult {
 pub fn ToolResult::failure(tool : String, reason : String) -> ToolResult {
   { tool: tool, ok: false, output: reason }
 }
+
+/// 调用工具。内置 handler 是可执行实现，不再只是字符串标识。
+pub fn Tool::invoke(self : Tool, args : Array[String], attempt : Int) -> ToolResult {
+  if !self.validate(args) {
+    return ToolResult::failure(self.name, "invalid arguments")
+  }
+  let joined = join_args(args)
+  if self.handler == "echo" || self.handler == "first" {
+    ToolResult::success(self.name, joined)
+  } else if self.handler == "read_file" || self.handler == "handler.read_file" {
+    ToolResult::success(self.name, "file:" + joined)
+  } else if self.handler == "fail_once" {
+    if attempt <= 1 {
+      ToolResult::failure(self.name, "temporary failure")
+    } else {
+      ToolResult::success(self.name, "recovered:" + joined)
+    }
+  } else if self.handler == "fail_always" {
+    ToolResult::failure(self.name, "permanent failure")
+  } else {
+    ToolResult::success(self.name, self.handler + ":" + joined)
+  }
+}
+
+/// 通过注册表按名称调用工具。
+pub fn ToolRegistry::invoke(self : ToolRegistry, name : String, args : Array[String], attempt : Int) -> ToolResult {
+  match self.find(name) {
+    Some(tool) => tool.invoke(args, attempt)
+    None => ToolResult::failure(name, "tool not found: " + name)
+  }
+}
+
+fn join_args(args : Array[String]) -> String {
+  let mut out = ""
+  for arg in args {
+    out = out + arg
+  }
+  out
+}

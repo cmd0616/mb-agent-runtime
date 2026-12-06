@@ -136,3 +136,11 @@ pub fn StateGraph::successors(self : StateGraph, state : String) -> Array[String
 pub fn StateGraph::start(self : StateGraph) -> String {
   self.initial
 }
+
+/// 查询节点的访问上限；未注册节点返回 -1。
+pub fn StateGraph::node_limit(self : StateGraph, name : String) -> Int {
+  match self.nodes.get(name) {
+    Some(node) => node.max_visit
+    None => -1
+  }
+}
